@@ -1,8 +1,8 @@
 # CHI Design System assets
 
-- Version: **v1.2.0**（status／h／merch accent 跟主題色走）
+- Version: **v2.0.0**（status／h／merch accent 跟主題色走）
 - Source repository: https://github.com/47tsai/chi-system
-- Pinned source commit: `a7f018b7836afe42103b717b5379f72a244dfded`
+- Pinned source commit: `ea0627330fa4d0ed3f8c9509c90928b1bea7d328`
 
 Vendored generated assets (copied verbatim from the CHI `dist/` directory at the
 pinned commit; do not edit them in this repository):
@@ -16,7 +16,7 @@ chi-system 元件 class（`.chi-*`），側邊欄與手機版底部導覽維持�
 
 Logo is referenced pinned, not vendored: the logo files are
 `logo/h-b.png` / `logo/h-w.png` via
-`https://raw.githubusercontent.com/47tsai/chi-system/a7f018b7836afe42103b717b5379f72a244dfded/logo/h-*.png`
+`https://raw.githubusercontent.com/47tsai/chi-system/ea0627330fa4d0ed3f8c9509c90928b1bea7d328/logo/h-*.png`
 (no floating `main` branch). They are not copied into this repository because
 the GitHub connector cannot push binary files.
 
