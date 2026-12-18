@@ -544,7 +544,7 @@
                 <button class="primary-button" type="button" onclick={() => void loginForSync()} disabled={authBusy}>{authBusy ? '前往登入…' : '使用 Chi Auth 登入'}</button>
               {/if}
             </div>
-            <p class="sync-last-success">{authToken ? '按下「立即同步」即可合併本機與雲端資料。' : '同步寫入需要登入 Chi Auth；未登入時本機工具照常可用。'}</p>
+            {#if !authToken}<p class="sync-last-success">同步寫入需要登入 Chi Auth；未登入時本機工具照常可用。</p>{/if}
           {:else if syncWorkerUrl}
             <div class="setting-row"><div><strong>同步授權尚未設定</strong></div><button class="secondary-button" disabled>立即同步</button></div>
             <p class="sync-last-success">Chi Auth 尚未登記此站，同步暫時停用；本機工具照常可用。</p>
@@ -555,7 +555,7 @@
           {#if syncError}<p class="sync-error" role="alert">{syncError}</p>{/if}
         </section>
       {:else if activeSection === 'history'}
-        <section class="page-heading"><div><h1>歷史紀錄</h1><p>開啟、複製或分享過的結果會自動整理在這裡。</p></div><span class="count-pill">{resultHistory.length} 筆</span></section>
+        <section class="page-heading"><div><h1>歷史紀錄</h1></div><span class="count-pill">{resultHistory.length} 筆</span></section>
         <section class="records-section full-records"><div class="history-toolbar"><label class="search-field"><span><Icon name="search" size={17} /></span><input bind:value={resultQuery} placeholder="搜尋網址或來源站…" aria-label="搜尋結果歷史紀錄" /></label><label class="sort-field">排序<select bind:value={resultSort} aria-label="歷史紀錄排序"><option value="newest">最近操作</option><option value="oldest">最早操作</option></select></label></div>
           {#if filteredResultHistory.length === 0}<div class="record-list empty-state"><div class="empty-icon"><Icon name="history" size={24} /></div><strong>{resultHistory.length ? '沒有符合的紀錄' : '目前沒有歷史紀錄'}</strong><span>{resultHistory.length ? '試試其他關鍵字' : '開啟、複製或分享轉換結果後，就會自動記錄在這裡'}</span></div>
           {:else}<div class="favorite-list">{#each filteredResultHistory as item (item.id)}<article class="favorite-row"><div class="record-symbol"><Icon name="external-link" size={20} /></div><div class="record-info"><strong>{item.sourceLabel}</strong><a href={item.url} target="_blank" rel="noopener noreferrer" onclick={() => void logResultAction({key:item.source,label:item.sourceLabel,url:item.url}, 'open')}>{item.url}</a><small>最後操作：{actionLabel(item.lastAction)} · {new Date(item.lastActionAt).toLocaleString('zh-TW', { hour12: false })}</small></div><button class="edit-favorite" aria-label={favorites.some((favorite) => favorite.url === item.url) ? '取消收藏' : '加入收藏'} title={favorites.some((favorite) => favorite.url === item.url) ? '取消收藏' : '加入收藏'} onclick={() => toggleHistoryFavorite(item)}>{#if favorites.some((favorite) => favorite.url === item.url)}<Icon name="star-filled" size={17} />{:else}<Icon name="star" size={17} />{/if}</button><button class="open-favorite" aria-label="複製網址" title="複製網址" onclick={() => void copyResult({key:item.source,label:item.sourceLabel,url:item.url})}><Icon name="copy" size={16} /></button><button class="delete-button" aria-label="刪除歷史紀錄" title="刪除紀錄" onclick={() => removeHistoryItem(item.id)}><Icon name="trash" size={16} /></button></article>{/each}</div>{/if}
@@ -610,7 +610,7 @@
           </div>
         </section>
       {:else}
-        <section class="page-heading"><div><h1>我的收藏</h1><p>依來源站分類整理，星號可從歷史紀錄快速加入或移除。</p></div><span class="count-pill">{favorites.length} 筆</span></section>
+        <section class="page-heading"><div><h1>我的收藏</h1></div><span class="count-pill">{favorites.length} 筆</span></section>
         <section class="favorite-editor">
           <div class="editor-heading"><div class="placeholder-icon"><Icon name="star" size={22} /></div><div><h2>{editingFavoriteId ? '編輯收藏' : '新增收藏'}</h2></div></div>
           <form class="favorite-form" onsubmit={(event) => { event.preventDefault(); void addFavorite(); }}>
