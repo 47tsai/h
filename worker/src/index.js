@@ -13,7 +13,7 @@ function json(data, status, origin) {
       ...(origin ? {
         'access-control-allow-origin': origin,
         'access-control-allow-methods': 'POST, OPTIONS',
-        'access-control-allow-headers': 'content-type',
+        'access-control-allow-headers': 'content-type, authorization',
         'access-control-max-age': '600',
         'vary': 'Origin',
       } : {}),
@@ -227,6 +227,32 @@ async function githubRequest(env, method, body, sha) {
   throw new Error('GITHUB_UNAVAILABLE');
 }
 
+const CHI_AUTH_USERINFO_URL = 'https://auth.chi.qzz.io/api/userinfo';
+
+// 寫入授權：驗證 Chi Auth bearer token，只准 chi-owner 且 aud 對本 client。
+// 回傳 null 表示通過；否則回傳 [errorCode, status]。fail closed：
+// 未設定 client_id 回 503，絕不退回無驗證寫入。
+async function authorizeWrite(request, env) {
+  const clientId = typeof env.CHI_AUTH_CLIENT_ID === 'string' ? env.CHI_AUTH_CLIENT_ID.trim() : '';
+  if (!clientId) return ['AUTH_NOT_CONFIGURED', 503];
+  const header = request.headers.get('authorization') || '';
+  const match = /^Bearer\s+(\S+)$/i.exec(header.trim());
+  if (!match) return ['AUTH_REQUIRED', 401];
+  let response;
+  try {
+    response = await fetch(CHI_AUTH_USERINFO_URL + '?client_id=' + encodeURIComponent(clientId), {
+      headers: { authorization: 'Bearer ' + match[1], accept: 'application/json' },
+    });
+  } catch {
+    return ['AUTH_UNAVAILABLE', 502];
+  }
+  if (!response.ok) return ['AUTH_INVALID', 401];
+  let user;
+  try { user = await response.json(); } catch { return ['AUTH_INVALID', 401]; }
+  if (!user || user.sub !== 'chi-owner' || user.aud !== clientId) return ['AUTH_INVALID', 401];
+  return null;
+}
+
 function clientError(error) {
   if (error?.message === 'INVALID_REMOTE_DOCUMENT') return ['REMOTE_DATA_INVALID', 500];
   if (error?.message === 'GITHUB_CONFLICT') return ['SYNC_CONFLICT', 409];
@@ -248,7 +274,7 @@ export default {
         headers: {
           'access-control-allow-origin': allowedOrigin,
           'access-control-allow-methods': 'POST, OPTIONS',
-          'access-control-allow-headers': 'content-type',
+          'access-control-allow-headers': 'content-type, authorization',
           'access-control-max-age': '600',
           'vary': 'Origin',
         },
@@ -257,6 +283,8 @@ export default {
     const url = new URL(request.url);
     if (request.method !== 'POST') return fail('METHOD_NOT_ALLOWED', 405, allowedOrigin);
     if (url.pathname !== '/api/sync') return fail('NOT_FOUND', 404, allowedOrigin);
+    const authFailure = await authorizeWrite(request, env);
+    if (authFailure) return fail(authFailure[0], authFailure[1], allowedOrigin);
     if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) {
       return fail('BAD_REQUEST', 400, allowedOrigin);
     }

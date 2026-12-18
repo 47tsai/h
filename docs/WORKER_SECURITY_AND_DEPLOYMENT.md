@@ -16,6 +16,7 @@
 - `GITHUB_BRANCH`：`main`
 - `GITHUB_FILE_PATH`：`data/sync.json`
 - `ALLOWED_ORIGIN`：`https://h.chi.qzz.io`
+- `CHI_AUTH_CLIENT_ID`：Chi Auth 登記 h 的 OAuth client 後填入的公開 client_id；空值時 Worker fail closed 回 503，同步停用
 - 每個限流識別值每 60 秒最多 10 次請求。
 
 Worker Secret：
@@ -28,11 +29,12 @@ GitHub Actions 部署 Secrets：
 - `CLOUDFLARE_ACCOUNT_ID`
 - `SYNC_GITHUB_TOKEN`
 
-前端建置時需設定 `PUBLIC_SYNC_WORKER_URL`，值為 Worker 的 HTTPS 基底網址，不含 `/api/sync`。
+前端建置時需設定 `PUBLIC_SYNC_WORKER_URL`（Worker 的 HTTPS 基底網址，不含 `/api/sync`）與 `PUBLIC_CHI_AUTH_CLIENT_ID`（與 Worker 相同的公開 client_id）。
 
 ## API 行為
 
 - 只接受 `POST /api/sync` 與 CORS 預檢 `OPTIONS`。
+- 寫入需 Chi Auth bearer token：Worker 打 userinfo（帶 `?client_id=`）驗 `sub = chi-owner` 且 `aud` 對本 client；缺 token／無效 401、Chi Auth 連不上 502、client_id 未設定 503。
 - 要求 `application/json`。
 - 請求本體上限為 800 KiB。
 - 驗證同步文件 schema、資料型別及項目數量。
@@ -42,11 +44,13 @@ GitHub Actions 部署 Secrets：
 
 ## 目前安全限制
 
-目前已移除同步密碼。Worker 以 Origin 比對及限流作為基本限制，但 Origin 不是身分驗證，因為直接呼叫 API 的客戶端可以自行設定該標頭。
+同步寫入已接 Chi Auth 授權（前端 OAuth + PKCE，token 只存 sessionStorage；Worker 驗 token 的 sub 與 aud），Origin 比對及限流保留為縱深防禦。未登入時本機工具照常可用，只有同步寫入被擋。
 
-同步資料目前存放於公開儲存庫 `47tsai/h`，所以 `data/sync.json` 是公開內容。請勿將密碼、Token 或其他敏感資料放進同步文件。GitHub Token 只應存在 Worker Secret，不可放進前端。
+合併前置（順序重要）：先在 Chi Auth 登記 h 的 OAuth client（redirect URI `https://h.chi.qzz.io/`），把公開 client_id 填入 `worker/wrangler.toml` 的 `CHI_AUTH_CLIENT_ID` 與 GitHub variable `PUBLIC_CHI_AUTH_CLIENT_ID`，再合併。合併即部署 Worker；client_id 空值時同步會被 fail-closed 擋下（503），本機功能不受影響。
 
-如果需要真正的私密同步，必須先將同步資料移至私人儲存庫，再加入可實際驗證使用者的授權機制。單靠 CORS、Origin 檢查或限流無法達成私密存取。
+同步資料目前存放於公開儲存庫 `47tsai/h`，所以 `data/sync.json` 是公開讀內容。請勿將密碼、Token 或其他敏感資料放進同步文件。GitHub Token 只應存在 Worker Secret，不可放進前端。
+
+如果需要真正的私密同步（連讀取都私密），必須先將同步資料移至私人儲存庫；目前是「公開讀、限權寫」。
 
 ## 部署方式
 

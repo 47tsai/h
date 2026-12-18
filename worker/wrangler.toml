@@ -8,6 +8,9 @@ GITHUB_REPO = "h"
 GITHUB_BRANCH = "main"
 GITHUB_FILE_PATH = "data/sync.json"
 ALLOWED_ORIGIN = "https://h.chi.qzz.io"
+# Chi Auth OAuth client_id（公開識別碼）。登記 h 的 client 後填入；
+# 空值時 Worker fail closed 回 503，同步停用、不放行未驗證寫入。
+CHI_AUTH_CLIENT_ID = ""
 
 [[ratelimits]]
 name = "SYNC_LIMITER"
