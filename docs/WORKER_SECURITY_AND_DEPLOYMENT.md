@@ -29,7 +29,7 @@ GitHub Actions 部署 Secrets：
 - `CLOUDFLARE_ACCOUNT_ID`
 - `SYNC_GITHUB_TOKEN`
 
-前端建置時需設定 `PUBLIC_SYNC_WORKER_URL`（Worker 的 HTTPS 基底網址，不含 `/api/sync`）與 `PUBLIC_CHI_AUTH_CLIENT_ID`（與 Worker 相同的公開 client_id）。
+前端建置時需設定 `PUBLIC_SYNC_WORKER_URL`（Worker 的 HTTPS 基底網址，不含 `/api/sync`）。Chi Auth 的公開 client_id（非密鑰）已內建於前端 `src/lib/auth.ts` 預設值與 Worker `wrangler.toml`，建置不需帶變數；`PUBLIC_CHI_AUTH_CLIENT_ID` 僅供覆寫。
 
 ## API 行為
 
@@ -46,7 +46,7 @@ GitHub Actions 部署 Secrets：
 
 同步寫入已接 Chi Auth 授權（前端 OAuth + PKCE，token 只存 sessionStorage；Worker 驗 token 的 sub 與 aud），Origin 比對及限流保留為縱深防禦。未登入時本機工具照常可用，只有同步寫入被擋。
 
-合併前置（順序重要）：先在 Chi Auth 登記 h 的 OAuth client（redirect URI `https://h.chi.qzz.io/`），把公開 client_id 填入 `worker/wrangler.toml` 的 `CHI_AUTH_CLIENT_ID` 與 GitHub variable `PUBLIC_CHI_AUTH_CLIENT_ID`，再合併。合併即部署 Worker；client_id 空值時同步會被 fail-closed 擋下（503），本機功能不受影響。
+h 的 OAuth client 已在 Chi Auth 登記完成（redirect URI `https://h.chi.qzz.io/`），公開 client_id 已內建於 `worker/wrangler.toml` 與前端預設值，無需手動設定 variable 或 workflow，合併前置只剩確認合併。合併即部署 Worker；client_id 若被清空，同步會被 fail-closed 擋下（503），本機功能不受影響。
 
 同步資料目前存放於公開儲存庫 `47tsai/h`，所以 `data/sync.json` 是公開讀內容。請勿將密碼、Token 或其他敏感資料放進同步文件。GitHub Token 只應存在 Worker Secret，不可放進前端。
 

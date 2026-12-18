@@ -23,11 +23,7 @@ The Worker configuration is in `wrangler.toml`. It currently targets:
 
 Set the GitHub repository variable `PUBLIC_SYNC_WORKER_URL` to the deployed Worker origin, without a trailing slash or `/api/sync`. The Pages workflow uses it when building the site.
 
-Write authorization uses Chi Auth (OAuth + PKCE in the frontend). Before merging/deploying this change, in order:
-
-1. Register an OAuth client for h in Chi Auth with redirect URI `https://h.chi.qzz.io/` and allowed origin `https://h.chi.qzz.io`.
-2. Put the issued public client_id in `worker/wrangler.toml` (`CHI_AUTH_CLIENT_ID`) and in the GitHub repository variable `PUBLIC_CHI_AUTH_CLIENT_ID`.
-3. Only then merge. Merging deploys the Worker; with an empty client_id the Worker fails closed (503 `AUTH_NOT_CONFIGURED`) and sync stays disabled until configured. Local tools are unaffected.
+Write authorization uses Chi Auth (OAuth + PKCE in the frontend). The h OAuth client is already registered in Chi Auth (redirect URI `https://h.chi.qzz.io/`, allowed origin `https://h.chi.qzz.io`), and the public client_id (not a secret) is built into both `worker/wrangler.toml` (`CHI_AUTH_CLIENT_ID`) and the frontend default in `src/lib/auth.ts` — no GitHub variable or workflow change is needed. Merging deploys the Worker; if the client_id were ever emptied the Worker fails closed (503 `AUTH_NOT_CONFIGURED`) and sync stays disabled until configured. Local tools are unaffected.
 
 ## Data and access
 

@@ -1,6 +1,6 @@
 // Chi Auth OAuth + PKCE（比照 nav 模式）。
-// client_id 是公開識別碼，來自建置變數 PUBLIC_CHI_AUTH_CLIENT_ID；
-// 未設定（chi-auth 尚未登記 h 的 client）時登入停用，同步不放行。
+// client_id 是公開識別碼（非密鑰），已登記的預設值直接寫在程式裡，
+// 建置不需帶任何變數；PUBLIC_CHI_AUTH_CLIENT_ID 僅供覆寫。
 // access token 只存 sessionStorage，關分頁即失效。
 
 const AUTHORIZATION_ENDPOINT = 'https://auth.chi.qzz.io/api/authorize';
@@ -11,7 +11,9 @@ const TOKEN_KEY = 'h-tools-chi-auth-token';
 const STATE_KEY = 'h-tools-chi-auth-state';
 const VERIFIER_KEY = 'h-tools-chi-auth-verifier';
 
-export const chiAuthClientId = (import.meta.env.PUBLIC_CHI_AUTH_CLIENT_ID ?? '').trim();
+const DEFAULT_CLIENT_ID = '0Q5GFATIyM4tWxh7kn2K1GVOSS5BSnuV';
+
+export const chiAuthClientId = (import.meta.env.PUBLIC_CHI_AUTH_CLIENT_ID ?? '').trim() || DEFAULT_CLIENT_ID;
 
 export function isChiAuthConfigured(): boolean {
   return chiAuthClientId.length > 0;
