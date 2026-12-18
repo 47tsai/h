@@ -52,7 +52,7 @@ describe('applying cloud sync results', () => {
       document,
     }), { status: 200, headers: { 'content-type': 'application/json' } })));
 
-    await syncWithCloud('https://sync.example.com', 'dark');
+    await syncWithCloud('https://sync.example.com', 'dark', 'test-token');
 
     expect(await listFavorites()).toEqual(document.favorites);
     expect(await listSyncTombstones()).toContainEqual({
@@ -97,7 +97,7 @@ describe('applying cloud sync results', () => {
       document,
     }), { status: 200, headers: { 'content-type': 'application/json' } })));
 
-    await syncWithCloud('https://sync.example.com', 'dark');
+    await syncWithCloud('https://sync.example.com', 'dark', 'test-token');
 
     expect(await listResultHistory()).toEqual(document.resultHistory);
     expect(await listSyncTombstones()).toContainEqual({
@@ -131,7 +131,7 @@ describe('applying cloud sync results', () => {
     });
     vi.stubGlobal('fetch', fetchMock);
 
-    await syncWithCloud('https://sync.example.com', 'dark');
+    await syncWithCloud('https://sync.example.com', 'dark', 'test-token');
 
     expect(calls).toBe(2);
     expect(await listFavorites()).toEqual([newFavorite]);
@@ -160,7 +160,7 @@ describe('applying cloud sync results', () => {
     });
     vi.stubGlobal('fetch', fetchMock);
 
-    await expect(syncWithCloud('https://sync.example.com', 'dark'))
+    await expect(syncWithCloud('https://sync.example.com', 'dark', 'test-token'))
       .rejects.toThrow('同步期間本機資料持續變更');
 
     expect(calls).toBe(3);

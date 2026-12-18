@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import worker from './index.js';
 
 const validDocument = () => ({
@@ -18,20 +18,31 @@ const validDocument = () => ({
   }],
 });
 
-async function send(document, env = {}) {
+const AUTH_ENV = { CHI_AUTH_CLIENT_ID: 'test-client' };
+
+function userinfoResponse(user = { sub: 'chi-owner', aud: 'test-client' }, status = 200) {
+  return new Response(JSON.stringify(user), {
+    status, headers: { 'content-type': 'application/json' },
+  });
+}
+
+async function send(document, env = {}, headers = {}) {
   return worker.fetch(new Request('https://sync.example.com/api/sync', {
     method: 'POST',
     headers: {
       origin: 'https://h.chi.qzz.io',
       'content-type': 'application/json',
+      authorization: 'Bearer test-token',
+      ...headers,
     },
     body: JSON.stringify({ action: 'sync', document }),
-  }), { ALLOWED_ORIGIN: 'https://h.chi.qzz.io', ...env });
+  }), { ALLOWED_ORIGIN: 'https://h.chi.qzz.io', ...AUTH_ENV, ...env });
 }
 
 function mockGitHub(remoteDocument) {
   const saved = [];
-  vi.stubGlobal('fetch', vi.fn(async (_url, options = {}) => {
+  vi.stubGlobal('fetch', vi.fn(async (url, options = {}) => {
+    if (String(url).includes('auth.chi.qzz.io')) return userinfoResponse();
     if (!options.method || options.method === 'GET') {
       return new Response(JSON.stringify({
         sha: 'remote-sha',
@@ -47,6 +58,12 @@ function mockGitHub(remoteDocument) {
   return saved;
 }
 
+beforeEach(() => {
+  vi.stubGlobal('fetch', vi.fn(async (url) => {
+    if (String(url).includes('auth.chi.qzz.io')) return userinfoResponse();
+    throw new Error('unexpected fetch: ' + url);
+  }));
+});
 afterEach(() => vi.unstubAllGlobals());
 
 describe('sync Worker request validation', () => {
@@ -164,9 +181,9 @@ describe('sync Worker request validation', () => {
   it('rejects non-JSON requests without trying to sync', async () => {
     const response = await worker.fetch(new Request('https://sync.example.com/api/sync', {
       method: 'POST',
-      headers: { origin: 'https://h.chi.qzz.io', 'content-type': 'text/plain' },
+      headers: { origin: 'https://h.chi.qzz.io', 'content-type': 'text/plain', authorization: 'Bearer test-token' },
       body: 'not json',
-    }), { ALLOWED_ORIGIN: 'https://h.chi.qzz.io' });
+    }), { ALLOWED_ORIGIN: 'https://h.chi.qzz.io', ...AUTH_ENV });
     expect(response.status).toBe(400);
   });
 });
@@ -305,4 +322,54 @@ describe('sync Worker merge behavior', () => {
     expect(saved[0].favorites).toEqual(result.document.favorites);
   });
 
+});
+
+describe('sync Worker write authorization', () => {
+  it('rejects writes without a token and never calls GitHub', async () => {
+    const fetchMock = vi.fn(async () => { throw new Error('must not fetch'); });
+    vi.stubGlobal('fetch', fetchMock);
+    const response = await send(validDocument(), {}, { authorization: '' });
+    expect(response.status).toBe(401);
+    expect((await response.json()).error).toBe('AUTH_REQUIRED');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('rejects an invalid token', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => userinfoResponse({ error: 'invalid' }, 401)));
+    const response = await send(validDocument());
+    expect(response.status).toBe(401);
+    expect((await response.json()).error).toBe('AUTH_INVALID');
+  });
+
+  it('rejects tokens for another subject or audience', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => userinfoResponse({ sub: 'someone-else', aud: 'test-client' })));
+    expect((await send(validDocument())).status).toBe(401);
+    vi.stubGlobal('fetch', vi.fn(async () => userinfoResponse({ sub: 'chi-owner', aud: 'other-client' })));
+    expect((await send(validDocument())).status).toBe(401);
+  });
+
+  it('fails closed with 503 when client_id is not configured', async () => {
+    const fetchMock = vi.fn(async () => { throw new Error('must not fetch'); });
+    vi.stubGlobal('fetch', fetchMock);
+    const response = await send(validDocument(), { CHI_AUTH_CLIENT_ID: '' });
+    expect(response.status).toBe(503);
+    expect((await response.json()).error).toBe('AUTH_NOT_CONFIGURED');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('returns 502 when Chi Auth is unreachable', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('network down'); }));
+    const response = await send(validDocument());
+    expect(response.status).toBe(502);
+    expect((await response.json()).error).toBe('AUTH_UNAVAILABLE');
+  });
+
+  it('allows CORS preflight for the authorization header', async () => {
+    const response = await worker.fetch(new Request('https://sync.example.com/api/sync', {
+      method: 'OPTIONS',
+      headers: { origin: 'https://h.chi.qzz.io' },
+    }), { ALLOWED_ORIGIN: 'https://h.chi.qzz.io', ...AUTH_ENV });
+    expect(response.status).toBe(204);
+    expect(response.headers.get('access-control-allow-headers')).toContain('authorization');
+  });
 });

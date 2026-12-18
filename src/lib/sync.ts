@@ -28,6 +28,10 @@ const ERROR_MESSAGES: Record<string, string> = {
   GITHUB_UNAVAILABLE: '目前無法連線 GitHub，請稍後再試。',
   REMOTE_DATA_INVALID: '雲端資料格式有誤，為保護資料已停止同步。',
   SERVER_NOT_CONFIGURED: '同步服務尚未完成設定。',
+  AUTH_REQUIRED: '請先使用 Chi Auth 登入再同步。',
+  AUTH_INVALID: '登入已失效，請重新登入後再同步。',
+  AUTH_NOT_CONFIGURED: '同步授權尚未完成設定，同步暫時停用。',
+  AUTH_UNAVAILABLE: '目前無法連線 Chi Auth 驗證身分，請稍後再試。',
   TOO_MANY_ITEMS: '資料筆數超出同步上限。',
 };
 
@@ -155,12 +159,12 @@ async function createLocalDocument(theme: 'system' | 'light' | 'dark'): Promise<
   };
 }
 
-async function requestSync(endpoint: string, document: SyncDocument) {
+async function requestSync(endpoint: string, document: SyncDocument, accessToken: string) {
   let response: Response;
   try {
     response = await fetch(endpoint.replace(/\/+$/, '') + '/api/sync', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + accessToken },
       cache: 'no-store',
       body: JSON.stringify({ action: 'sync', document }),
     });
@@ -184,14 +188,15 @@ async function requestSync(endpoint: string, document: SyncDocument) {
   return result;
 }
 
-export async function syncWithCloud(endpoint: string, theme: 'system' | 'light' | 'dark') {
+export async function syncWithCloud(endpoint: string, theme: 'system' | 'light' | 'dark', accessToken: string) {
   if (!isSafeWorkerUrl(endpoint)) throw new Error('同步服務網址未設定或不是有效的 HTTPS 網址。');
+  if (!accessToken) throw new Error('請先使用 Chi Auth 登入再同步。');
 
   let document = await createLocalDocument(theme);
   const maxAttempts = 3;
 
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
-    const result = await requestSync(endpoint, document);
+    const result = await requestSync(endpoint, document, accessToken);
     const applied = await applySyncSnapshotIfUnchanged(document, result.document);
     if (applied) return { syncedAt: result.syncedAt, document: result.document };
 

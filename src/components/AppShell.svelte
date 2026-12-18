@@ -14,6 +14,13 @@
   } from '../lib/storage';
   import Icon from './Icon.svelte';
   import { syncWithCloud } from '../lib/sync';
+  import {
+    beginChiAuthLogin,
+    clearStoredToken,
+    finishChiAuthLoginIfCallback,
+    getStoredToken,
+    isChiAuthConfigured,
+  } from '../lib/auth';
   import { buildConversionResults, converterSources, sourceForUrl } from '../lib/converter-sources';
   import { validateBackupData } from '../lib/backup';
 
@@ -311,15 +318,40 @@
   let syncError = '';
   let lastSyncedAt = '';
   const syncWorkerUrl = (import.meta.env.PUBLIC_SYNC_WORKER_URL ?? '').trim();
+  const chiAuthConfigured = isChiAuthConfigured();
+  let authToken = '';
+  let authBusy = false;
   const MAX_BACKUP_BYTES = 10 * 1024 * 1024;
+
+  async function loginForSync() {
+    if (authBusy) return;
+    authBusy = true;
+    syncError = '';
+    try {
+      await beginChiAuthLogin();
+    } catch (error) {
+      syncError = error instanceof Error ? error.message : '登入失敗，請稍後再試。';
+      authBusy = false;
+    }
+  }
+
+  function logoutSync() {
+    clearStoredToken();
+    authToken = '';
+    notice = '已登出，同步需要重新登入。';
+  }
 
   async function runCloudSync() {
     if (!syncWorkerUrl || syncBusy) return;
+    if (!authToken) {
+      await loginForSync();
+      return;
+    }
     syncBusy = true;
     syncError = '';
     notice = '';
     try {
-      const result = await syncWithCloud(syncWorkerUrl, theme);
+      const result = await syncWithCloud(syncWorkerUrl, theme, authToken);
       lastSyncedAt = result.syncedAt;
       try { localStorage.setItem('h-tools-last-synced-at', result.syncedAt); } catch { /* Status remains available for this session. */ }
       const [savedHistory, savedFavorites] = await Promise.all([
@@ -332,6 +364,10 @@
       notice = '同步完成。';
     } catch (error) {
       syncError = error instanceof Error ? error.message : '同步失敗，請稍後再試。';
+      if (syncError.includes('重新登入')) {
+        clearStoredToken();
+        authToken = '';
+      }
     } finally {
       syncBusy = false;
     }
@@ -427,6 +463,19 @@
       storageError = '讀取本機設定失敗，部分狀態可能已重設。';
     }
     try { lastSyncedAt = localStorage.getItem('h-tools-last-synced-at') ?? ''; } catch { /* Sync status is optional. */ }
+    authToken = getStoredToken();
+    finishChiAuthLoginIfCallback()
+      .then((token) => {
+        if (token) {
+          authToken = token;
+          activeSection = 'settings';
+          notice = 'Chi Auth 已登入，可以同步了。';
+        }
+      })
+      .catch((error) => {
+        activeSection = 'settings';
+        syncError = error instanceof Error ? error.message : '登入失敗，請稍後再試。';
+      });
     // 系統主題改變時由 theme.js 即時跟著變（system 模式），這裡只同步設定頁顯示的 mode。
     const onChiThemeChange = (event: Event) => {
       const mode = (event as CustomEvent<{ mode: Theme }>).detail?.mode;
@@ -485,12 +534,20 @@
           <div class="setting-row"><div><strong>清除本機資料</strong></div><button class="danger-button" disabled={dataBusy} onclick={() => void clearAllLocalData()}><Icon name="trash" size={15} /> 清除資料</button></div>
         </section>
         <section class="settings-card settings-sync-card">
-          <div class="settings-section-heading"><h2>雲端同步</h2><span class="setting-badge muted">{syncWorkerUrl ? (lastSyncedAt ? '已連接' : '待同步') : '未設定'}</span></div>
-          {#if syncWorkerUrl}
+          <div class="settings-section-heading"><h2>雲端同步</h2><span class="setting-badge muted">{!syncWorkerUrl || !chiAuthConfigured ? '未設定' : authToken ? '已登入' : '待登入'}</span></div>
+          {#if syncWorkerUrl && chiAuthConfigured}
             <div class="sync-controls">
-              <button class="primary-button" type="button" onclick={() => void runCloudSync()} disabled={syncBusy}>{syncBusy ? '同步中…' : '立即同步'}</button>
+              {#if authToken}
+                <button class="primary-button" type="button" onclick={() => void runCloudSync()} disabled={syncBusy}>{syncBusy ? '同步中…' : '立即同步'}</button>
+                <button class="secondary-button" type="button" onclick={logoutSync} disabled={syncBusy}>登出</button>
+              {:else}
+                <button class="primary-button" type="button" onclick={() => void loginForSync()} disabled={authBusy}>{authBusy ? '前往登入…' : '使用 Chi Auth 登入'}</button>
+              {/if}
             </div>
-            <p class="sync-last-success">按下「立即同步」即可合併本機與雲端資料。</p>
+            <p class="sync-last-success">{authToken ? '按下「立即同步」即可合併本機與雲端資料。' : '同步寫入需要登入 Chi Auth；未登入時本機工具照常可用。'}</p>
+          {:else if syncWorkerUrl}
+            <div class="setting-row"><div><strong>同步授權尚未設定</strong></div><button class="secondary-button" disabled>立即同步</button></div>
+            <p class="sync-last-success">Chi Auth 尚未登記此站，同步暫時停用；本機工具照常可用。</p>
           {:else}
             <div class="setting-row"><div><strong>尚未設定同步服務</strong></div><button class="secondary-button" disabled>立即同步</button></div>
           {/if}
