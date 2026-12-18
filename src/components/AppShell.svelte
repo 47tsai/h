@@ -498,7 +498,7 @@
 
 <div class="app-frame">
   <aside class="sidebar">
-    <a class="brand" href="/" aria-label="Chi Tools 首頁"><span class="brand-mark"><img class="brand-logo-light" src="https://raw.githubusercontent.com/47tsai/chi-system/ea0627330fa4d0ed3f8c9509c90928b1bea7d328/logo/h-b.png" alt=""><img class="brand-logo-dark" src="https://raw.githubusercontent.com/47tsai/chi-system/ea0627330fa4d0ed3f8c9509c90928b1bea7d328/logo/h-w.png" alt=""></span><span><strong>Chi Tools</strong></span></a>
+    <a class="brand" href="/" aria-label="Chi Tools 首頁"><span class="brand-mark"><img class="brand-logo-light" src="https://raw.githubusercontent.com/47tsai/chi-system/11cda90f35b8e7ce3bdce6791d365d6ccaaff341/logo/h-b.png" alt=""><img class="brand-logo-dark" src="https://raw.githubusercontent.com/47tsai/chi-system/11cda90f35b8e7ce3bdce6791d365d6ccaaff341/logo/h-w.png" alt=""></span><span><strong>Chi Tools</strong></span></a>
     <nav aria-label="主要導覽">
       {#each navigation as item}
         <button class:active={activeSection === item.id} aria-current={activeSection === item.id ? 'page' : undefined} class="nav-item" onclick={() => { activeSection = item.id; notice = ''; }}>
@@ -515,7 +515,7 @@
 
   <main class="main-area">
     <header class="topbar">
-      <a class="topbar-brand" href="/" aria-label="Chi Tools 首頁"><span class="brand-mark"><img class="brand-logo-light" src="https://raw.githubusercontent.com/47tsai/chi-system/ea0627330fa4d0ed3f8c9509c90928b1bea7d328/logo/h-b.png" alt=""><img class="brand-logo-dark" src="https://raw.githubusercontent.com/47tsai/chi-system/ea0627330fa4d0ed3f8c9509c90928b1bea7d328/logo/h-w.png" alt=""></span><strong>Chi Tools</strong></a>
+      <a class="topbar-brand" href="/" aria-label="Chi Tools 首頁"><span class="brand-mark"><img class="brand-logo-light" src="https://raw.githubusercontent.com/47tsai/chi-system/11cda90f35b8e7ce3bdce6791d365d6ccaaff341/logo/h-b.png" alt=""><img class="brand-logo-dark" src="https://raw.githubusercontent.com/47tsai/chi-system/11cda90f35b8e7ce3bdce6791d365d6ccaaff341/logo/h-w.png" alt=""></span><strong>Chi Tools</strong></a>
       <div class="topbar-actions"><span class="sync-label"><span class="status-dot"></span></span></div>
     </header>
 
