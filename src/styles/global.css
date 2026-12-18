@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* chi-system v1.2.0（釘版 a7f018b）：全域顏色與字體一律讀 chi token（public/chi-system/tokens.css），
+/* chi-system v2.0.0（釘版 ea06273）：全域顏色與字體一律讀 chi token（public/chi-system/tokens.css），
  * 淺／深由 [data-chi-theme] 切換，本檔不再自寫主題色。主題邏輯見 public/chi-system/theme.js。 */
 :root {
   font-family: var(--chi-font-sans);
