@@ -653,7 +653,7 @@
   .topbar-brand strong { display:block; margin:0; font-size:15px; line-height:1.2; font-weight:700; letter-spacing:.02em; }
   .nav-label { font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); padding:0 13px 12px; }
   nav { display:grid; gap:5px; }.nav-item { display:flex; align-items:center; gap:12px; width:100%; border:1px solid transparent; color:var(--muted); background:transparent; border-radius:10px; padding:11px 12px; text-align:left; cursor:pointer; font-size:13px; }
-  .nav-item:hover { background:var(--panel); color:var(--text); }.nav-item.active { color:var(--accent); font-weight:800; background:color-mix(in srgb, var(--accent) 10%, transparent); border-color:transparent; box-shadow:inset 0 -2px 0 var(--accent); }
+  .nav-item:hover { background:var(--panel); color:var(--text); }.nav-item.active { color:var(--accent); font-weight:800; background:color-mix(in srgb, var(--accent) 10%, transparent); border-color:color-mix(in srgb, var(--accent) 45%, transparent); }
   .nav-icon { width:20px; text-align:center; font-size:18px; line-height:1; }.nav-dot { width:5px; height:5px; border-radius:50%; background:var(--accent-strong); margin-left:auto; }
   .sidebar-bottom { margin-top:auto; }.local-status { display:flex; align-items:center; gap:10px; border:1px solid var(--line); background:var(--panel); padding:12px; border-radius:11px; }
   .status-dot { width:7px; height:7px; flex:0 0 7px; background:var(--chi-color-success); border-radius:50%; box-shadow:0 0 0 4px color-mix(in srgb, var(--chi-color-success) 8%, transparent); }
