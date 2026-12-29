@@ -7,12 +7,13 @@ import '../styles/global.css';
 <html lang="zh-Hant" data-chi-theme="light" data-chi-brand="h" data-chi-density="tool">
   <head>
     <meta charset="UTF-8" />
-    <!-- chi-system v2.1.0（釘版 96588668370639e6aac188c56e1ac86e94da2f2f）：主題邏輯唯一來源是
+    <!-- chi-system v2.2.0（釘版 7d7b85fa5e504d237d1d1494e3cac1387b2246f6）：主題邏輯唯一來源是
       public/chi-system/theme.js，同步引入、放在樣式表之前，首次繪製前套用主題；本站不再自寫
       主題邏輯，主題 key 為 chi-theme-mode（三態 system/light/dark，預設跟隨系統）。
       舊 key h-tools-theme 不搬移，遷移後第一次開啟為 system。 -->
     <script is:inline src="/chi-system/theme.js"></script>
-    <link rel="stylesheet" href="/chi-system/tokens.css?v=9658866" />
+    <link rel="stylesheet" href="/chi-system/tokens.css?v=7d7b85f" />
+    <script is:inline src="/chi-system/motion.js?v=7d7b85f"></script>
     <meta name="theme-color" content="#F6F8FA" />
     <script is:inline>
       // 只做一件事：讓瀏覽器 chrome 的 theme-color 跟著 chi 生效主題走（--chi-color-canvas）。
@@ -32,8 +33,8 @@ import '../styles/global.css';
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content="個人使用的多網站編號轉換與紀錄工具。" />
-    <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/47tsai/chi-system/96588668370639e6aac188c56e1ac86e94da2f2f/logo/h-w.png" />
-    <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/47tsai/chi-system/96588668370639e6aac188c56e1ac86e94da2f2f/logo/h-w.png" />
+    <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/47tsai/chi-system/7d7b85fa5e504d237d1d1494e3cac1387b2246f6/logo/h-w.png" />
+    <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/47tsai/chi-system/7d7b85fa5e504d237d1d1494e3cac1387b2246f6/logo/h-w.png" />
     <title>Chi Tools</title>
   </head>
   <body><AppShell client:load /></body>

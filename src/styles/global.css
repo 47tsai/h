@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* chi-system v2.1.0（釘版 9658866）：全域顏色與字體一律讀 chi token（public/chi-system/tokens.css），
+/* chi-system v2.2.0（釘版 7d7b85f）：全域顏色與字體一律讀 chi token（public/chi-system/tokens.css），
  * 淺／深由 [data-chi-theme] 切換，本檔不再自寫主題色。主題邏輯見 public/chi-system/theme.js。 */
 :root {
   font-family: var(--chi-font-sans);
@@ -17,3 +17,39 @@ body { min-height: 100vh; }
 button, input { font: inherit; }
 button { -webkit-tap-highlight-color: transparent; }
 ::selection { background: color-mix(in srgb, var(--chi-color-accent) 30%, transparent); }
+
+/* 動效（2026-12-29，chi-system v2.2.0 SPEC §6C，齊授權逐站套用）：本站只
+ * vendored tokens／theme／motion.js、沒引 components.css（自有殼版面），
+ * 所以 ChiNumber 的逐位欄位樣式在此照 chi-system motion.css 寫一份，
+ * 時間與曲線一律引 motion token；reduced-motion 時數字直顯（motion.js
+ * 本身也會退回格式化數字）。 */
+.chi-number {
+  display: inline-flex;
+  align-items: flex-start;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  vertical-align: -0.12em;
+}
+.chi-number__digit {
+  display: inline-block;
+  width: 0.62em;
+  height: 1em;
+  overflow: hidden;
+}
+.chi-number__strip {
+  display: flex;
+  flex-direction: column;
+  transition: transform var(--chi-motion-duration-number) var(--chi-motion-ease-out);
+}
+.chi-number__strip > span {
+  height: 1em;
+  line-height: 1;
+  text-align: center;
+}
+.chi-number__sep {
+  width: 0.28em;
+  text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chi-number__strip { transition: none; }
+}

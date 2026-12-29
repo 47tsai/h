@@ -13,6 +13,7 @@
     type ResultHistoryItem,
   } from '../lib/storage';
   import Icon from './Icon.svelte';
+  import ChiNumber from './ChiNumber.svelte';
   import { syncWithCloud } from '../lib/sync';
   import {
     beginChiAuthLogin,
@@ -293,7 +294,7 @@
     }
   }
 
-  // chi-system v2.1.0：主題邏輯唯一來源是 public/chi-system/theme.js（window.ChiTheme，
+  // chi-system v2.2.0：主題邏輯唯一來源是 public/chi-system/theme.js（window.ChiTheme，
   // key chi-theme-mode，三態 system/light/dark，預設跟隨系統）。這裡只是薄包裝：讀取／
   // 寫入都走 ChiTheme，不再讀寫舊 key h-tools-theme，也不再自己算系統主題。
   // 備份／同步存的 settings.theme 值（'system'|'light'|'dark'）語意不變。
@@ -498,24 +499,24 @@
 
 <div class="app-frame">
   <aside class="sidebar">
-    <a class="brand" href="/" aria-label="Chi Tools 首頁"><span class="brand-mark"><img class="brand-logo-light" src="https://raw.githubusercontent.com/47tsai/chi-system/96588668370639e6aac188c56e1ac86e94da2f2f/logo/h-b.png" alt=""><img class="brand-logo-dark" src="https://raw.githubusercontent.com/47tsai/chi-system/96588668370639e6aac188c56e1ac86e94da2f2f/logo/h-w.png" alt=""></span><span><strong>Chi Tools</strong></span></a>
+    <a class="brand" href="/" aria-label="Chi Tools 首頁"><span class="brand-mark"><img class="brand-logo-light" src="https://raw.githubusercontent.com/47tsai/chi-system/7d7b85fa5e504d237d1d1494e3cac1387b2246f6/logo/h-b.png" alt=""><img class="brand-logo-dark" src="https://raw.githubusercontent.com/47tsai/chi-system/7d7b85fa5e504d237d1d1494e3cac1387b2246f6/logo/h-w.png" alt=""></span><span><strong>Chi Tools</strong></span></a>
     <nav aria-label="主要導覽">
       {#each navigation as item}
         <button class:active={activeSection === item.id} aria-current={activeSection === item.id ? 'page' : undefined} class="nav-item" onclick={() => { activeSection = item.id; notice = ''; }}>
           <span class="nav-icon" style="color:{item.color}" aria-hidden="true"><Icon name={item.icon} size={19} /></span><span class="nav-text">{item.label}</span>
-          {#if item.id === 'history'}<span class="nav-count">{resultHistory.length}</span>{:else if item.id === 'favorites'}<span class="nav-count">{favorites.length}</span>{/if}
+          {#if item.id === 'history'}<span class="nav-count"><ChiNumber value={resultHistory.length} label={resultHistory.length + ' 筆歷史紀錄'} /></span>{:else if item.id === 'favorites'}<span class="nav-count"><ChiNumber value={favorites.length} label={favorites.length + ' 筆收藏'} /></span>{/if}
         </button>
       {/each}
     </nav>
     <div class="sidebar-bottom">
       <div class="local-status"><span class="status-dot"></span><span><strong>本機模式</strong></span></div>
-      <div class="sidebar-foot">Chi Tools 0.1.1</div>
+      <div class="sidebar-foot">Chi Tools 0.1.2</div>
     </div>
   </aside>
 
   <main class="main-area">
     <header class="topbar">
-      <a class="topbar-brand" href="/" aria-label="Chi Tools 首頁"><span class="brand-mark"><img class="brand-logo-light" src="https://raw.githubusercontent.com/47tsai/chi-system/96588668370639e6aac188c56e1ac86e94da2f2f/logo/h-b.png" alt=""><img class="brand-logo-dark" src="https://raw.githubusercontent.com/47tsai/chi-system/96588668370639e6aac188c56e1ac86e94da2f2f/logo/h-w.png" alt=""></span><strong>Chi Tools</strong></a>
+      <a class="topbar-brand" href="/" aria-label="Chi Tools 首頁"><span class="brand-mark"><img class="brand-logo-light" src="https://raw.githubusercontent.com/47tsai/chi-system/7d7b85fa5e504d237d1d1494e3cac1387b2246f6/logo/h-b.png" alt=""><img class="brand-logo-dark" src="https://raw.githubusercontent.com/47tsai/chi-system/7d7b85fa5e504d237d1d1494e3cac1387b2246f6/logo/h-w.png" alt=""></span><strong>Chi Tools</strong></a>
       <div class="topbar-actions"><span class="sync-label"><span class="status-dot"></span></span></div>
     </header>
 
@@ -528,7 +529,7 @@
         </section>
         <section class="settings-card settings-data-card">
           <div class="settings-section-heading"><h2>資料管理</h2></div>
-          <div class="settings-data-stats"><div><strong>{resultHistory.length}</strong><span>歷史紀錄</span></div><div><strong>{favorites.length}</strong><span>收藏</span></div></div>
+          <div class="settings-data-stats"><div><strong><ChiNumber value={resultHistory.length} label={resultHistory.length + ' 筆歷史紀錄'} /></strong><span>歷史紀錄</span></div><div><strong><ChiNumber value={favorites.length} label={favorites.length + ' 筆收藏'} /></strong><span>收藏</span></div></div>
           <div class="setting-row"><div><strong>匯出備份</strong></div><button class="secondary-button" disabled={dataBusy} onclick={() => void exportBackup()}><Icon name="external-link" size={15} /> 匯出 JSON</button></div>
           <div class="setting-row"><div><strong>匯入備份</strong></div><div class="setting-action"><input bind:this={importFileInput} class="visually-hidden-file" type="file" accept="application/json,.json" aria-label="選擇 Chi Tools 備份檔" onchange={importBackup} /><button class="secondary-button" disabled={dataBusy} onclick={() => importFileInput?.click()}><Icon name="paste" size={15} /> 選擇備份檔</button></div></div>
           <div class="setting-row"><div><strong>清除本機資料</strong></div><button class="danger-button" disabled={dataBusy} onclick={() => void clearAllLocalData()}><Icon name="trash" size={15} /> 清除資料</button></div>
@@ -555,7 +556,7 @@
           {#if syncError}<p class="sync-error" role="alert">{syncError}</p>{/if}
         </section>
       {:else if activeSection === 'history'}
-        <section class="page-heading"><div><h1>歷史紀錄</h1></div><span class="count-pill">{resultHistory.length} 筆</span></section>
+        <section class="page-heading"><div><h1>歷史紀錄</h1></div><span class="count-pill"><ChiNumber value={resultHistory.length} label={resultHistory.length + ' 筆'} /> 筆</span></section>
         <section class="records-section full-records"><div class="history-toolbar"><label class="search-field"><span><Icon name="search" size={17} /></span><input bind:value={resultQuery} placeholder="搜尋網址或來源站…" aria-label="搜尋結果歷史紀錄" /></label><label class="sort-field">排序<select bind:value={resultSort} aria-label="歷史紀錄排序"><option value="newest">最近操作</option><option value="oldest">最早操作</option></select></label></div>
           {#if filteredResultHistory.length === 0}<div class="record-list empty-state"><div class="empty-icon"><Icon name="history" size={24} /></div><strong>{resultHistory.length ? '沒有符合的紀錄' : '目前沒有歷史紀錄'}</strong><span>{resultHistory.length ? '試試其他關鍵字' : '開啟、複製或分享轉換結果後，就會自動記錄在這裡'}</span></div>
           {:else}<div class="favorite-list">{#each filteredResultHistory as item (item.id)}<article class="favorite-row"><div class="record-symbol"><Icon name="external-link" size={20} /></div><div class="record-info"><strong>{item.sourceLabel}<span class="record-tag">{actionLabel(item.lastAction)}</span></strong><a href={item.url} target="_blank" rel="noopener noreferrer" onclick={() => void logResultAction({key:item.source,label:item.sourceLabel,url:item.url}, 'open')}>{item.url}</a><small>{new Date(item.lastActionAt).toLocaleString('zh-TW', { hour12: false })}</small></div><button class="edit-favorite" aria-label={favorites.some((favorite) => favorite.url === item.url) ? '取消收藏' : '加入收藏'} title={favorites.some((favorite) => favorite.url === item.url) ? '取消收藏' : '加入收藏'} onclick={() => toggleHistoryFavorite(item)}>{#if favorites.some((favorite) => favorite.url === item.url)}<Icon name="star-filled" size={17} />{:else}<Icon name="star" size={17} />{/if}</button><button class="open-favorite" aria-label="複製網址" title="複製網址" onclick={() => void copyResult({key:item.source,label:item.sourceLabel,url:item.url})}><Icon name="copy" size={16} /></button><button class="delete-button" aria-label="刪除歷史紀錄" title="刪除紀錄" onclick={() => removeHistoryItem(item.id)}><Icon name="trash" size={16} /></button></article>{/each}</div>{/if}
@@ -587,7 +588,7 @@
             <div class="converter-output-label">轉換結果</div>
             {#if converterResults.length > 0}
               {#if converterResults.length > 1}
-                <div class="converter-bulk-actions"><span class="count-pill">{converterResults.length} 個結果</span><button class="secondary-button" onclick={copyConverterOutput}><Icon name="copy" size={15} /> 複製全部網址</button></div>
+                <div class="converter-bulk-actions"><span class="count-pill"><ChiNumber value={converterResults.length} label={converterResults.length + ' 個結果'} /> 個結果</span><button class="secondary-button" onclick={copyConverterOutput}><Icon name="copy" size={15} /> 複製全部網址</button></div>
               {/if}
               <div class="converter-multi-results" class:single={converterResults.length === 1}>
                 {#each converterResults as result (result.key)}
@@ -610,7 +611,7 @@
           </div>
         </section>
       {:else}
-        <section class="page-heading"><div><h1>我的收藏</h1></div><span class="count-pill">{favorites.length} 筆</span></section>
+        <section class="page-heading"><div><h1>我的收藏</h1></div><span class="count-pill"><ChiNumber value={favorites.length} label={favorites.length + ' 筆'} /> 筆</span></section>
         <section class="favorite-editor">
           <div class="editor-heading"><div class="placeholder-icon"><Icon name="star" size={22} /></div><div><h2>{editingFavoriteId ? '編輯收藏' : '新增收藏'}</h2></div></div>
           <form class="favorite-form" onsubmit={(event) => { event.preventDefault(); void addFavorite(); }}>
@@ -625,7 +626,7 @@
           {#if filteredFavorites.length === 0}
             <div class="record-list empty-state"><div class="empty-icon"><Icon name="star" size={24} /></div><strong>{favorites.length ? '沒有符合的收藏' : '收藏清單是空的'}</strong><span>{favorites.length ? '試試其他關鍵字' : '新增網址即可收藏'}</span></div>
           {:else}
-            {#each favoriteGroups as group (group.label)}<section class="favorite-group"><div class="section-heading"><h2>{group.label}</h2><span class="count-pill">{group.items.length} 筆</span></div><div class="favorite-list">{#each group.items as item (item.id)}<article class="favorite-row"><div class="record-symbol"><Icon name="star-filled" size={20} /></div><div class="record-info"><strong>{item.title}</strong><a href={item.url} target="_blank" rel="noopener noreferrer">{item.url}</a>{#if item.notes}<small>{item.notes}</small>{/if}<small>更新於 {new Date(item.updatedAt).toLocaleString('zh-TW', { hour12: false })}</small></div><button class="edit-favorite" aria-label={'編輯 ' + item.title} title="編輯收藏" onclick={() => editFavorite(item)}><Icon name="pencil" size={16} /></button><a class="open-favorite" href={item.url} target="_blank" rel="noopener noreferrer" aria-label={'開啟 ' + item.title} title="在新分頁開啟"><Icon name="external-link" size={16} /></a><button class="delete-button" aria-label={'取消收藏 ' + item.title} title="取消收藏" onclick={() => removeFavorite(item.id)}><Icon name="trash" size={16} /></button></article>{/each}</div></section>{/each}
+            {#each favoriteGroups as group (group.label)}<section class="favorite-group"><div class="section-heading"><h2>{group.label}</h2><span class="count-pill"><ChiNumber value={group.items.length} label={group.items.length + ' 筆'} /> 筆</span></div><div class="favorite-list">{#each group.items as item (item.id)}<article class="favorite-row"><div class="record-symbol"><Icon name="star-filled" size={20} /></div><div class="record-info"><strong>{item.title}</strong><a href={item.url} target="_blank" rel="noopener noreferrer">{item.url}</a>{#if item.notes}<small>{item.notes}</small>{/if}<small>更新於 {new Date(item.updatedAt).toLocaleString('zh-TW', { hour12: false })}</small></div><button class="edit-favorite" aria-label={'編輯 ' + item.title} title="編輯收藏" onclick={() => editFavorite(item)}><Icon name="pencil" size={16} /></button><a class="open-favorite" href={item.url} target="_blank" rel="noopener noreferrer" aria-label={'開啟 ' + item.title} title="在新分頁開啟"><Icon name="external-link" size={16} /></a><button class="delete-button" aria-label={'取消收藏 ' + item.title} title="取消收藏" onclick={() => removeFavorite(item.id)}><Icon name="trash" size={16} /></button></article>{/each}</div></section>{/each}
           {/if}
         </section>
       {/if}
@@ -637,7 +638,7 @@
 </div>
 
 <style>
-  /* chi-system v2.1.0：以下 --bg/--panel/--text 等只是本站內部別名，一律指向 chi token；
+  /* chi-system v2.2.0：以下 --bg/--panel/--text 等只是本站內部別名，一律指向 chi token；
    * 淺／深由 tokens.css 的 [data-chi-theme="dark"] 切換，本檔不再寫死主題色。 */
   .app-frame { --line-strong:var(--chi-color-border-strong); --card-shadow:0 1px 2px rgb(23 32 42 / 0.05); --gold:var(--chi-color-gold); --tech:var(--chi-color-accent-tech); --bg:var(--chi-color-canvas); --panel:var(--chi-color-surface); --panel-2:var(--chi-color-surface-sunken); --line:var(--chi-color-border-subtle); --text:var(--chi-color-text-primary); --muted:var(--chi-color-text-muted); --accent:var(--chi-color-accent); --accent-strong:var(--chi-color-focus-ring); display:flex; min-height:100vh; background-color:var(--bg); background-image:linear-gradient(var(--chi-color-grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--chi-color-grid-line) 1px,transparent 1px); background-size:40px 40px; color:var(--text); font-variant-numeric:tabular-nums; }
   :global([data-chi-theme="dark"]) .app-frame { --card-shadow:0 1px 2px rgb(0 0 0 / 0.3); }
@@ -736,4 +737,14 @@
   .converter-footer-actions { display:flex; align-items:center; justify-content:space-between; color:var(--muted); font-size:9px; letter-spacing:.12em; padding:0 4px; }
   .converter-footer-actions .text-button { width:auto; padding:8px; font-size:10px; letter-spacing:0; }
   .footer-separator { color:var(--line); padding:0 4px; }
+
+  /* 動效（2026-12-29，chi-system v2.2.0 SPEC §6C）：側欄寬度改變時主內容
+   * 平滑讓位（本站側欄無收合鈕，桌面寬度固定、手機改底部列且不做寬度
+   * 動畫）；按鈕／主題分段／導覽項按下以 ease-spring 回彈，disabled 無
+   * 回彈；reduced-motion 已由上方全域規則全關。 */
+  .sidebar { transition:width var(--chi-motion-duration-layout) var(--chi-motion-ease-spring),flex-basis var(--chi-motion-duration-layout) var(--chi-motion-ease-spring); overflow:hidden; }
+  .primary-button,.secondary-button,.danger-button,.theme-option,.nav-item,.converter-icon-button { transition:background-color var(--chi-motion-duration-base) var(--chi-motion-ease-out),color var(--chi-motion-duration-base) var(--chi-motion-ease-out),filter var(--chi-motion-duration-base) var(--chi-motion-ease-out),transform var(--chi-motion-duration-fast) var(--chi-motion-ease-spring); }
+  .primary-button:active:not(:disabled),.secondary-button:active:not(:disabled),.danger-button:active:not(:disabled),.theme-option:active:not(:disabled),.converter-icon-button:active:not(:disabled) { transform:scale(0.97); }
+  .nav-item:active { transform:scale(0.98); }
+  @media (max-width:767px) { .sidebar { transition:none; } }
 </style>
